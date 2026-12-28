@@ -1,0 +1,32 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+  <title>GPGS Connect Socket Test</title>
+  <script src="https://cdn.socket.io/4.8.1/socket.io.min.js"></script>
+</head>
+<body>
+  <h2>GPGS Connect Socket.IO Test</h2>
+  <p id="status">Connecting...</p>
+
+  <script>
+    const socket = io("http://localhost:5001");
+
+    socket.on("connect", () => {
+      document.getElementById("status").innerText =
+        "Connected Successfully: " + socket.id;
+
+      console.log("Socket Connected:", socket.id);
+    });
+
+    socket.on("disconnect", () => {
+      document.getElementById("status").innerText =
+        "Disconnected";
+    });
+
+    socket.on("new_message", (data) => {
+      console.log("New WhatsApp Message:", data);
+    });
+  </script>
+</body>
+</html>

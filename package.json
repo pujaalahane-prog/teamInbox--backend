@@ -1,0 +1,27 @@
+{
+  "name": "gpgs-connect-backend",
+  "version": "1.0.0",
+  "description": "GPGS Connect WhatsApp Shared Inbox Backend",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "nodemon server.js"
+  },
+  "dependencies": {
+    "axios": "^1.23.0",
+    "bcryptjs": "^3.0.3",
+    "cloudinary": "^2.12.1",
+    "cors": "^2.8.5",
+    "dotenv": "^18.0.10",
+    "express": "^5.2.1",
+    "form-data": "^4.0.7",
+    "helmet": "^8.1.0",
+    "jsonwebtoken": "^9.0.3",
+    "mongoose": "^9.1.1",
+    "multer": "^2.5.0",
+    "socket.io": "^4.8.4"
+  },
+  "devDependencies": {
+    "nodemon": "^3.1.14"
+  }
+}
