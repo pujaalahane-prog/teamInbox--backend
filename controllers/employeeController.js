@@ -123,13 +123,13 @@ const createEmployee = async (req, res) => {
 
     const hashedPassword = await bcrypt.hash(password, 12);
 
-    const employee = await Employee.create({
-      name: name.trim(),
-      email: normalizedEmail,
-      password: hashedPassword,
-      phone: phone?.trim() || "",
-      role: role === "admin" ? "admin" : "employee",
-    });
+   const employee = await Employee.create({
+     name,
+     email,
+     password: hashedPassword,
+     phone,
+     role: "employee",
+   });
 
     return res.status(201).json({
       success: true,

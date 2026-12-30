@@ -1,6 +1,7 @@
 const jwt = require("jsonwebtoken");
+const Employee = require("../model/Employee");
 
-const authMiddleware = (req, res, next) => {
+const authMiddleware = async (req, res, next) => {
   try {
     const authHeader = req.headers.authorization;
 
@@ -15,9 +16,18 @@ const authMiddleware = (req, res, next) => {
 
     const decoded = jwt.verify(token, process.env.JWT_SECRET);
 
+    const employee = await Employee.findById(decoded.employeeId);
+
+    if (!employee || !employee.isActive) {
+      return res.status(401).json({
+        success: false,
+        message: "Account not found or deactivated.",
+      });
+    }
+
     req.employee = {
-      employeeId: decoded.employeeId,
-      role: decoded.role,
+      employeeId: employee._id,
+      role: employee.role,
     };
 
     next();
