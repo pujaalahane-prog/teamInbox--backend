@@ -1252,3 +1252,168 @@ exports.sendMediaMessage = async (req, res) => {
     });
   }
 };
+
+// ========================================
+// STAR / UNSTAR WHATSAPP MESSAGE
+// ========================================
+
+exports.toggleStarMessage = async (req, res) => {
+  try {
+    // Get message ID from route parameters
+    const { messageId } = req.params;
+
+    // Get logged-in employee ID
+    const employeeId = req.employee.employeeId;
+
+    // Validate message ID
+    if (!mongoose.Types.ObjectId.isValid(messageId)) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid message ID",
+      });
+    }
+
+    // Verify that the employee is active
+    const employee = await Employee.findOne({
+      _id: employeeId,
+      isActive: true,
+    }).select("_id");
+
+    if (!employee) {
+      return res.status(401).json({
+        success: false,
+        message: "Active employee not found",
+      });
+    }
+
+    // Find the selected message
+    const message = await Message.findById(messageId);
+
+    if (!message) {
+      return res.status(404).json({
+        success: false,
+        message: "Message not found",
+      });
+    }
+
+    // Toggle the current star status
+    // Toggle the current star status
+    message.isStarred = !message.isStarred;
+
+    // Save which employee starred the message
+    message.starredBy = message.isStarred ? employeeId : null;
+
+    // Save the star/unstar timestamp
+    message.starredAt = message.isStarred ? new Date() : null;
+
+    await message.save();
+
+    // Notify connected employees about the star status change
+    const io = req.app.get("io");
+
+    if (io) {
+      io.emit("message_star_updated", {
+        messageId: message._id,
+        conversationId: message.conversationId,
+        isStarred: message.isStarred,
+        employeeId: employee._id,
+      });
+    }
+
+    return res.status(200).json({
+      success: true,
+      message: message.isStarred
+        ? "Message starred successfully"
+        : "Message unstarred successfully",
+      data: {
+        _id: message._id,
+        isStarred: message.isStarred,
+      },
+    });
+  } catch (error) {
+    console.error("Toggle Star Message Error:", error);
+
+    return res.status(500).json({
+      success: false,
+      message: "Failed to update message star status",
+    });
+  }
+};
+
+// ========================================
+// GET ALL STARRED WHATSAPP MESSAGES
+// ========================================
+
+exports.getStarredMessages = async (req, res) => {
+  try {
+    // Pagination
+    const page = Math.max(Number(req.query.page) || 1, 1);
+    const limit = Math.min(
+      Math.max(Number(req.query.limit) || 20, 1),
+      100,
+    );
+    const skip = (page - 1) * limit;
+
+    // Fetch starred messages and total count
+    const [messages, total] = await Promise.all([
+      Message.find({ isStarred: true })
+        .populate("customerId", "name phoneNumber profilePicture")
+        .populate("employeeId", "name email")
+        .populate("starredBy", "name email")
+        .sort({ starredAt: -1, createdAt: -1 })
+        .skip(skip)
+        .limit(limit)
+        .lean(),
+
+      Message.countDocuments({ isStarred: true }),
+    ]);
+
+    // Get attachment details for starred messages
+    const messageIds = messages.map((message) => message._id);
+
+    const attachments = messageIds.length
+      ? await Attachment.find({
+          messageId: { $in: messageIds },
+        }).lean()
+      : [];
+
+    // Group attachments by message ID
+    const attachmentMap = new Map();
+
+    attachments.forEach((attachment) => {
+      const messageId = attachment.messageId.toString();
+
+      if (!attachmentMap.has(messageId)) {
+        attachmentMap.set(messageId, []);
+      }
+
+      attachmentMap.get(messageId).push(attachment);
+    });
+
+    // Include attachments in each starred message
+    const messagesWithAttachments = messages.map((message) => ({
+      ...message,
+      attachments: attachmentMap.get(message._id.toString()) || [],
+    }));
+
+    return res.status(200).json({
+      success: true,
+      message: "Starred messages fetched successfully",
+      data: messagesWithAttachments,
+      pagination: {
+        total,
+        page,
+        limit,
+        totalPages: Math.ceil(total / limit),
+        hasMore: page * limit < total,
+      },
+    });
+  } catch (error) {
+    console.error("Get Starred Messages Error:", error);
+
+    return res.status(500).json({
+      success: false,
+      message: "Failed to fetch starred messages",
+    });
+  }
+};

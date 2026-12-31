@@ -12,6 +12,8 @@ const {
   markMessageAsRead,
   getUnreadCount,
   markConversationAsRead,
+  toggleStarMessage,
+  getStarredMessages,
 } = require("../controllers/whatsappController");
 const authMiddleware = require("../middleware/authMiddleware");
 
@@ -20,7 +22,12 @@ const whatsappUpload = require("../middleware/whatsappUpload");
 
 // Meta Webhook Verification
 router.get("/webhook", verifyWebhook);
-
+// Get all starred WhatsApp messages
+router.get(
+  "/starred-messages",
+  authMiddleware,
+  getStarredMessages,
+);
 // Receive Incoming WhatsApp Messages
 router.post("/webhook", receiveMessage);
 
@@ -45,6 +52,13 @@ router.patch(
   "/conversations/:conversationId/read-all",
   authMiddleware,
   markConversationAsRead,
+);
+
+// Star or Unstar an individual WhatsApp message
+router.patch(
+  "/messages/:messageId/star",
+  authMiddleware,
+  toggleStarMessage
 );
 // Get Employee Unread Message Count
 router.get(

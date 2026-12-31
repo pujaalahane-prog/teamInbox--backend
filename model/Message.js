@@ -62,7 +62,89 @@ const messageSchema = new mongoose.Schema(
       enum: ["pending", "sent", "delivered", "read", "failed"],
       default: "pending",
     },
+    // Stores WhatsApp message interaction details
+    // These fields help manage message actions inside GPGS Connect.
+
+    replyTo: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "Message",
+      default: null,
+    },
+
+    reactions: [
+      {
+        // Employee who reacted to the message
+        employeeId: {
+          type: mongoose.Schema.Types.ObjectId,
+          ref: "Employee",
+        },
+
+        // Selected emoji
+        emoji: {
+          type: String,
+          required: true,
+        },
+
+        // Time when reaction was added
+        createdAt: {
+          type: Date,
+          default: Date.now,
+        },
+      },
+    ],
+
+    // Message pin information
+    isPinned: {
+      type: Boolean,
+      default: false,
+    },
+
+    pinnedBy: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "Employee",
+      default: null,
+    },
+
+    pinnedAt: {
+      type: Date,
+      default: null,
+    },
+
+    // Message star information
+    isStarred: {
+      type: Boolean,
+      default: false,
+    },
+
+    starredBy: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "Employee",
+      default: null,
+    },
+
+    starredAt: {
+      type: Date,
+      default: null,
+    },
+
+    // Message deletion information
+    isDeleted: {
+      type: Boolean,
+      default: false,
+    },
+
+    deletedBy: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "Employee",
+      default: null,
+    },
+
+    deletedAt: {
+      type: Date,
+      default: null,
+    },
   },
+
   {
     timestamps: true,
   },

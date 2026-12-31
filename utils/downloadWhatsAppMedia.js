@@ -3,6 +3,10 @@ const axios = require("axios");
 const downloadWhatsAppMedia = async (mediaId) => {
   try {
     // Step 1: Get media URL from Meta
+    console.log(
+      "WhatsApp Token Loaded:",
+      Boolean(process.env.WHATSAPP_ACCESS_TOKEN),
+    );
     const mediaResponse = await axios.get(
       `https://graph.facebook.com/v24.0/${mediaId}`,
       {
